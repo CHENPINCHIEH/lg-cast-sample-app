@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My LG TV Custom Cast Web Receiver</title>
+  <!--
+    TODO(security): Google Cast Web Receiver SDK (v3) and Cast Debug Logger are
+    official rolling first-party endpoints hosted on https://www.gstatic.com.
+    Static Subresource Integrity (SRI) hashes cannot be pinned without breaking
+    receiver startup when Google rolls out CAF v3 updates. Serve this page over
+    HTTPS with a strict Content-Security-Policy restricting script-src to 'self'
+    and https://www.gstatic.com.
+  -->
+  <script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
+  <script src="https://www.gstatic.com/cast/sdk/libs/devtools/debug_layer/caf_receiver_logger.js"></script>
+</head>
+<body>
+  <cast-media-player id="my-lg-player"></cast-media-player>
+  <script src="./my_lg_receiver.js"></script>
+</body>
+</html>
