@@ -23,6 +23,19 @@
   var MAX_PENDING_QUEUE_SIZE = 200;
 
   /**
+   * Returns a monotonic timestamp in milliseconds using performance.now()
+   * (zeroed at receiver page navigation start) to avoid wall-clock skew.
+   * Falls back to Date.now() when performance.now is unavailable.
+   * @return {number}
+   */
+  function getMyMonotonicMs() {
+    if (typeof performance !== 'undefined' && typeof performance.now === 'function') {
+      return performance.now();
+    }
+    return Date.now();
+  }
+
+  /**
    * Generates a unique session or event identifier without external dependencies.
    * @param {string} prefix
    * @return {string}
@@ -163,10 +176,13 @@
     if (fields.capabilities !== undefined) entry.capabilities = fields.capabilities;
     if (fields.detailedErrorCode !== undefined) entry.detailedErrorCode = fields.detailedErrorCode;
     if (fields.errorReason !== undefined) entry.errorReason = fields.errorReason;
+    if (fields.receiverBootMs !== undefined) entry.receiverBootMs = fields.receiverBootMs;
     if (fields.startupLatencyMs !== undefined) entry.startupLatencyMs = fields.startupLatencyMs;
+    if (fields.initialBufferMs !== undefined) entry.initialBufferMs = fields.initialBufferMs;
     if (fields.isBuffering !== undefined) entry.isBuffering = fields.isBuffering;
     if (fields.bufferingDurationMs !== undefined) entry.bufferingDurationMs = fields.bufferingDurationMs;
     if (fields.bufferingCount !== undefined) entry.bufferingCount = fields.bufferingCount;
+    if (fields.rebufferCount !== undefined) entry.rebufferCount = fields.rebufferCount;
     if (fields.totalBufferingDurationMs !== undefined) {
       entry.totalBufferingDurationMs = fields.totalBufferingDurationMs;
     }
@@ -179,7 +195,8 @@
   }
 
   /**
-   * Tracks structured playback telemetry for the active LG TV receiver session.
+   * Tracks structured playback telemetry for the active LG TV receiver session
+   * using monotonic clock deltas (performance.now()) to avoid clock skew.
    */
   function MyReceiverTelemetry(sessionId) {
     this.sessionId = sessionId || generateMyId('lg-tv');
@@ -191,63 +208,94 @@
     this.contentId = undefined;
     this.contentUrl = undefined;
     this.entity = undefined;
+    this.receiverBootMs = null;
     this.loadStartTimeMs = null;
     this.firstPlayingRecorded = false;
     this.startupLatencyMs = null;
+    this.initialBufferMs = null;
     this.bufferingCount = 0;
+    this.rebufferCount = 0;
     this.totalBufferingDurationMs = 0;
     this.activeBufferingStartMs = null;
     this.errorCount = 0;
   }
 
-  MyReceiverTelemetry.prototype.recordLoadStart = function (mediaInfo, nowMs) {
-    var ts = typeof nowMs === 'number' ? nowMs : Date.now();
+  MyReceiverTelemetry.prototype.recordReady = function (monotonicNowMs) {
+    var ts = typeof monotonicNowMs === 'number' ? monotonicNowMs : getMyMonotonicMs();
+    this.receiverBootMs = Math.round(Math.max(0, ts));
+    return this.receiverBootMs;
+  };
+
+  MyReceiverTelemetry.prototype.recordLoadStart = function (mediaInfo, monotonicNowMs) {
+    var ts = typeof monotonicNowMs === 'number' ? monotonicNowMs : getMyMonotonicMs();
     this.contentId = mediaInfo && typeof mediaInfo.contentId === 'string' ? mediaInfo.contentId : undefined;
     this.contentUrl = mediaInfo && typeof mediaInfo.contentUrl === 'string' ? mediaInfo.contentUrl : undefined;
     this.entity = mediaInfo && typeof mediaInfo.entity === 'string' ? mediaInfo.entity : undefined;
     this.loadStartTimeMs = ts;
     this.firstPlayingRecorded = false;
     this.startupLatencyMs = null;
+    this.initialBufferMs = null;
+    this.bufferingCount = 0;
+    this.rebufferCount = 0;
+    this.totalBufferingDurationMs = 0;
     this.activeBufferingStartMs = null;
   };
 
-  MyReceiverTelemetry.prototype.recordBuffering = function (isBuffering, nowMs) {
-    var ts = typeof nowMs === 'number' ? nowMs : Date.now();
+  MyReceiverTelemetry.prototype.recordBuffering = function (isBuffering, monotonicNowMs) {
+    var ts = typeof monotonicNowMs === 'number' ? monotonicNowMs : getMyMonotonicMs();
     if (isBuffering) {
       if (this.activeBufferingStartMs === null) {
         this.bufferingCount += 1;
+        if (this.firstPlayingRecorded) {
+          this.rebufferCount += 1;
+        }
         this.activeBufferingStartMs = ts;
       }
-      return { started: true, bufferingDurationMs: undefined };
+      return {
+        started: true,
+        isRebuffer: this.firstPlayingRecorded,
+        bufferingDurationMs: undefined,
+        initialBufferMs: this.initialBufferMs !== null ? this.initialBufferMs : undefined,
+      };
+    }
+    var closedMs = this.closeActiveBuffering(ts);
+    if (!this.firstPlayingRecorded && closedMs !== undefined && this.initialBufferMs === null) {
+      this.initialBufferMs = closedMs;
     }
     return {
       started: false,
-      bufferingDurationMs: this.closeActiveBuffering(ts),
+      isRebuffer: this.firstPlayingRecorded,
+      bufferingDurationMs: closedMs,
+      initialBufferMs: this.initialBufferMs !== null ? this.initialBufferMs : undefined,
     };
   };
 
-  MyReceiverTelemetry.prototype.closeActiveBuffering = function (nowMs) {
+  MyReceiverTelemetry.prototype.closeActiveBuffering = function (monotonicNowMs) {
     if (this.activeBufferingStartMs === null) {
       return undefined;
     }
-    var ts = typeof nowMs === 'number' ? nowMs : Date.now();
-    var durationMs = Math.max(0, ts - this.activeBufferingStartMs);
+    var ts = typeof monotonicNowMs === 'number' ? monotonicNowMs : getMyMonotonicMs();
+    var durationMs = Math.round(Math.max(0, ts - this.activeBufferingStartMs));
     this.totalBufferingDurationMs += durationMs;
     this.activeBufferingStartMs = null;
     return durationMs;
   };
 
-  MyReceiverTelemetry.prototype.recordPlaying = function (nowMs) {
-    var ts = typeof nowMs === 'number' ? nowMs : Date.now();
+  MyReceiverTelemetry.prototype.recordPlaying = function (monotonicNowMs) {
+    var ts = typeof monotonicNowMs === 'number' ? monotonicNowMs : getMyMonotonicMs();
     var closedBufferingMs = this.closeActiveBuffering(ts);
+    if (!this.firstPlayingRecorded && closedBufferingMs !== undefined && this.initialBufferMs === null) {
+      this.initialBufferMs = closedBufferingMs;
+    }
     var measuredStartupLatencyMs;
     if (this.loadStartTimeMs !== null && !this.firstPlayingRecorded) {
-      measuredStartupLatencyMs = Math.max(0, ts - this.loadStartTimeMs);
+      measuredStartupLatencyMs = Math.round(Math.max(0, ts - this.loadStartTimeMs));
       this.startupLatencyMs = measuredStartupLatencyMs;
       this.firstPlayingRecorded = true;
     }
     return {
       startupLatencyMs: measuredStartupLatencyMs,
+      initialBufferMs: this.initialBufferMs !== null ? this.initialBufferMs : undefined,
       closedBufferingMs: closedBufferingMs,
     };
   };
@@ -258,9 +306,12 @@
       contentId: this.contentId,
       contentUrl: this.contentUrl,
       entity: this.entity,
+      receiverBootMs: this.receiverBootMs,
       loadStartTimeMs: this.loadStartTimeMs,
       startupLatencyMs: this.startupLatencyMs,
+      initialBufferMs: this.initialBufferMs,
       bufferingCount: this.bufferingCount,
+      rebufferCount: this.rebufferCount,
       totalBufferingDurationMs: this.totalBufferingDurationMs,
       errorCount: this.errorCount,
       capabilities: {
@@ -438,6 +489,27 @@
       },
     });
 
+    function broadcastMetricsToSender(stage) {
+      if (typeof context.sendCustomMessage !== 'function') {
+        return;
+      }
+      try {
+        context.sendCustomMessage(MY_LG_CUSTOM_NAMESPACE, undefined, {
+          type: 'METRICS_UPDATE',
+          stage: stage,
+          sessionId: telemetry.sessionId,
+          receiverBootMs: telemetry.receiverBootMs,
+          loadToPlayMs: telemetry.startupLatencyMs,
+          initialBufferMs: telemetry.initialBufferMs,
+          totalBufferMs: telemetry.totalBufferingDurationMs,
+          rebufferCount: telemetry.rebufferCount,
+          bufferingCount: telemetry.bufferingCount,
+        });
+      } catch (_err) {
+        // Safe no-op when no sender is connected or system is not ready yet.
+      }
+    }
+
     function emitTelemetry(fields, flushImmediately) {
       var entry = createMyLgLogEntry(
         Object.assign({ sessionId: telemetry.sessionId }, fields)
@@ -446,6 +518,15 @@
       transport.enqueue(entry);
       if (flushImmediately) {
         transport.flush();
+      }
+      if (
+        entry.eventType === 'READY' ||
+        entry.eventType === 'LOAD' ||
+        entry.eventType === 'BUFFERING' ||
+        entry.eventType === 'PLAYING' ||
+        entry.eventType === 'MEDIA_FINISHED'
+      ) {
+        broadcastMetricsToSender(entry.eventType);
       }
       return entry;
     }
@@ -481,6 +562,7 @@
       var isDvSupported = Boolean(caps[dvKey]);
       var ua = typeof navigator !== 'undefined' && navigator.userAgent ? navigator.userAgent : '';
 
+      var bootMs = telemetry.recordReady(getMyMonotonicMs());
       telemetry.userAgent = ua;
       telemetry.capabilities = {
         isHdrSupported: isHdrSupported,
@@ -492,13 +574,21 @@
           level: 'INFO',
           eventType: 'READY',
           message:
-            'LG Web Receiver READY (HDR=' + isHdrSupported + ', DV=' + isDvSupported + ')',
+            'LG Web Receiver READY in ' +
+            bootMs +
+            ' ms (HDR=' +
+            isHdrSupported +
+            ', DV=' +
+            isDvSupported +
+            ')',
+          receiverBootMs: bootMs,
           userAgent: ua,
           capabilities: {
             isHdrSupported: isHdrSupported,
             isDvSupported: isDvSupported,
           },
           data: {
+            receiverBootMs: bootMs,
             readyData: readyEvent && readyEvent.data ? readyEvent.data : {},
             rawCapabilities: {
               IS_HDR_SUPPORTED: isHdrSupported,
@@ -546,8 +636,8 @@
           return loadErr;
         }
 
-        var nowMs = Date.now();
-        telemetry.recordLoadStart(loadRequestData.media, nowMs);
+        var monoNowMs = getMyMonotonicMs();
+        telemetry.recordLoadStart(loadRequestData.media, monoNowMs);
 
         emitTelemetry({
           level: 'INFO',
@@ -559,7 +649,7 @@
           contentUrl: telemetry.contentUrl,
           entity: telemetry.entity,
           data: {
-            loadStartTimeMs: nowMs,
+            loadStartTimeMs: Math.round(monoNowMs),
             streamType: loadRequestData.media.streamType,
             contentType: loadRequestData.media.contentType,
           },
@@ -573,17 +663,19 @@
     var EventType = cast.framework.events.EventType;
 
     playerManager.addEventListener(EventType.PLAYING, function () {
-      var result = telemetry.recordPlaying(Date.now());
+      var result = telemetry.recordPlaying(getMyMonotonicMs());
       emitTelemetry({
         level: 'INFO',
         eventType: 'PLAYING',
         message:
           result.startupLatencyMs !== undefined
-            ? 'Playback started (startup latency: ' + result.startupLatencyMs + ' ms)'
+            ? 'Playback started (load-to-play: ' + result.startupLatencyMs + ' ms)'
             : 'Playback resumed',
         startupLatencyMs: result.startupLatencyMs,
+        initialBufferMs: result.initialBufferMs,
         bufferingDurationMs: result.closedBufferingMs,
         bufferingCount: telemetry.bufferingCount,
+        rebufferCount: telemetry.rebufferCount,
         totalBufferingDurationMs: telemetry.totalBufferingDurationMs,
         contentId: telemetry.contentId,
       });
@@ -591,16 +683,20 @@
 
     playerManager.addEventListener(EventType.BUFFERING, function (event) {
       var isBuffering = Boolean(event && event.isBuffering);
-      var result = telemetry.recordBuffering(isBuffering, Date.now());
+      var result = telemetry.recordBuffering(isBuffering, getMyMonotonicMs());
       emitTelemetry({
         level: isBuffering ? 'WARN' : 'INFO',
         eventType: 'BUFFERING',
         message: isBuffering
-          ? 'Buffering started (count #' + telemetry.bufferingCount + ')'
+          ? (result.isRebuffer
+              ? 'Rebuffering started (rebuffer #' + telemetry.rebufferCount + ')'
+              : 'Initial buffering started')
           : 'Buffering ended (' + (result.bufferingDurationMs || 0) + ' ms)',
         isBuffering: isBuffering,
+        initialBufferMs: result.initialBufferMs,
         bufferingDurationMs: result.bufferingDurationMs,
         bufferingCount: telemetry.bufferingCount,
+        rebufferCount: telemetry.rebufferCount,
         totalBufferingDurationMs: telemetry.totalBufferingDurationMs,
         contentId: telemetry.contentId,
       });
@@ -619,7 +715,7 @@
     });
 
     playerManager.addEventListener(EventType.MEDIA_FINISHED, function (event) {
-      var closedBufferingMs = telemetry.closeActiveBuffering(Date.now());
+      var closedBufferingMs = telemetry.closeActiveBuffering(getMyMonotonicMs());
       emitTelemetry(
         {
           level: 'INFO',
@@ -628,8 +724,10 @@
             'Media finished (reason=' +
             (event && event.endedReason ? String(event.endedReason) : 'UNKNOWN') +
             ')',
+          initialBufferMs: telemetry.initialBufferMs !== null ? telemetry.initialBufferMs : undefined,
           bufferingDurationMs: closedBufferingMs,
           bufferingCount: telemetry.bufferingCount,
+          rebufferCount: telemetry.rebufferCount,
           totalBufferingDurationMs: telemetry.totalBufferingDurationMs,
           contentId: telemetry.contentId,
           data: {
@@ -663,7 +761,7 @@
 
     // 4. Player ERROR event listener
     playerManager.addEventListener(EventType.ERROR, function (event) {
-      telemetry.closeActiveBuffering(Date.now());
+      telemetry.closeActiveBuffering(getMyMonotonicMs());
       telemetry.errorCount += 1;
 
       var detailedErrorCode =
