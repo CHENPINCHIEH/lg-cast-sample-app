@@ -1,10 +1,55 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
+  <meta charset="UTF-8">
+  <title>LG Receiver Debug</title>
+  <style>
+    #dbg {
+      position: fixed; top: 24px; left: 24px; right: 24px; z-index: 99999;
+      background: rgba(0, 0, 0, 0.88); color: #00ff88;
+      font: 22px/1.4 monospace; padding: 16px; white-space: pre-wrap;
+      border: 2px solid #00ff88;
+    }
+  </style>
+  <script>
+    var _hadErr = false;
+    var _logs = ['0. BOOT'];
+    function logTv(msg) {
+      _logs.push(msg);
+      var el = document.getElementById('dbg');
+      if (el) el.textContent = _logs.join('\n');
+    }
+    window.onerror = function (msg, src, line, col) {
+      _hadErr = true;
+      logTv('ERR: ' + msg + ' @ ' + src + ':' + line + ':' + col);
+    };
+  </script>
+  <script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"
+          onerror="_hadErr=true;logTv('FAIL: cast_receiver_framework.js')"></script>
+  <script src="https://www.gstatic.com/cast/sdk/libs/devtools/debug_layer/caf_receiver_logger.js"
+          onerror="_hadErr=true;logTv('FAIL: caf_receiver_logger.js')"></script>
 </head>
 <body>
-  <cast-media-player></cast-media-player>
-  <script>cast.framework.CastReceiverContext.getInstance().start();</script>
+  <cast-media-player id="my-lg-player"></cast-media-player>
+  <pre id="dbg">0. BOOT</pre>
+  <script>
+    logTv('1. cast=' + (typeof cast) + ' debug=' + (typeof cast !== 'undefined' && !!cast.debug) + ' module=' + (typeof module));
+    if (typeof cast !== 'undefined' && cast.framework && cast.framework.CastReceiverContext) {
+      cast.framework.CastReceiverContext.getInstance().addEventListener(
+        cast.framework.system.EventType.READY,
+        function () { logTv('READY fired!'); }
+      );
+    }
+  </script>
+  <script src="./my_lg_receiver.js"
+          onload="logTv('2. my_lg_receiver.js loaded, MyLgReceiver=' + (typeof window.MyLgReceiver))"
+          onerror="_hadErr=true;logTv('FAIL: ./my_lg_receiver.js')"></script>
+  <script>
+    logTv('3. after script, hadErr=' + _hadErr);
+    if ((_hadErr || typeof window.MyLgReceiver === 'undefined') && typeof cast !== 'undefined' && cast.framework) {
+      logTv('FALLBACK: calling bare context.start()');
+      try { cast.framework.CastReceiverContext.getInstance().start(); } catch (e) { logTv('FALLBACK ERR: ' + e); }
+    }
+  </script>
 </body>
 </html>
