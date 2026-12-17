@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LG TV Custom Chrome Cast Web Sender</title>
+  <link rel="stylesheet" href="./styles.css">
+  <!--
+    Load my_chrome_sender.js BEFORE cast_sender.js so window.__onGCastApiAvailable
+    is registered prior to Google Cast Web Sender SDK initialization without any
+    inline script tags.
+  -->
+  <script src="./my_chrome_sender.js"></script>
+  <!--
+    TODO(security): Google Cast Web Sender SDK (CAF) is an official rolling
+    first-party endpoint hosted on https://www.gstatic.com. Serve over HTTPS or
+    localhost with script-src locked to 'self' and https://www.gstatic.com.
+  -->
+  <script src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1"></script>
+</head>
+<body>
+  <div class="sender-shell">
+    <header class="top-bar">
+      <div class="brand-block">
+        <div class="brand-title-row">
+          <span class="brand-mark" aria-hidden="true">CAST</span>
+          <h1>LG TV Custom Chrome Web Sender</h1>
+        </div>
+        <p class="brand-subtitle">
+          Monotonic Click-to-Connect &amp; End-to-End Click-to-Play Benchmarking &bull; Namespace <code>urn:x-cast:com.example.my_lg_logger</code>
+        </p>
+      </div>
+
+      <div class="status-cluster">
+        <div id="sdk-status-pill" class="status-pill status-warn" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="sdk-status-text">Initializing Cast SDK...</span>
+        </div>
+        <div id="session-status-pill" class="status-pill status-neutral" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="session-status-text">No Session</span>
+        </div>
+      </div>
+    </header>
+
+    <div id="secure-context-warning" class="banner banner-warn hidden" role="alert">
+      Chrome Cast Web Sender SDK requires a Secure Context (<strong>HTTPS</strong> or <strong>http://localhost</strong>).
+      If Cast devices do not appear here, either host <code>sender/</code> on GitHub Pages (HTTPS) or open via <code>http://localhost:3080/sender/</code> on your Mac.
+    </div>
+
+    <div id="toast-banner" class="banner banner-info hidden" role="status" aria-live="polite"></div>
+
+    <main class="main-stack">
+      <!-- Config & Controls -->
+      <section class="panel" aria-label="Cast Session Controls">
+        <div class="panel-header">
+          <div>
+            <h2>Receiver &amp; Media Configuration</h2>
+            <p class="panel-caption">Configure your registered Cast Custom Receiver App ID and test stream</p>
+          </div>
+          <div class="cast-launcher-wrap">
+            <google-cast-launcher id="cast-launcher-btn" aria-label="Google Cast"></google-cast-launcher>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <label class="field">
+            <span>Custom Receiver App ID</span>
+            <input
+              id="input-app-id"
+              type="text"
+              placeholder="e.g. C40D47B3 or D8071B43"
+              maxlength="32"
+              autocomplete="off"
+            >
+          </label>
+
+          <label class="field field-wide">
+            <span>Test Media URL (HTTP/HTTPS)</span>
+            <input
+              id="input-media-url"
+              type="url"
+              value="https://storage.googleapis.com/cast-integration-test-content/CastVideos/mp4/BigBuckBunny.mp4"
+              autocomplete="off"
+            >
+          </label>
+
+          <label class="field">
+            <span>Content Type</span>
+            <select id="select-content-type">
+              <option value="video/mp4">video/mp4 (MP4)</option>
+              <option value="application/x-mpegurl">application/x-mpegurl (HLS)</option>
+              <option value="application/dash+xml">application/dash+xml (DASH)</option>
+            </select>
+          </label>
+
+          <label class="field field-wide">
+            <span>Dashboard Collector URL (optional live push)</span>
+            <input
+              id="input-collector-url"
+              type="url"
+              placeholder="Auto-filled on same-origin, or leave blank and use Download Benchmark Log"
+              autocomplete="off"
+            >
+          </label>
+
+          <label class="field checkbox-field">
+            <input id="chk-auto-load" type="checkbox" checked>
+            <span>Auto-load media immediately on connect (accurate End-to-End Click-to-Play)</span>
+          </label>
+        </div>
+
+        <div class="action-row">
+          <button id="btn-apply-app-id" class="btn btn-secondary" type="button">Apply App ID</button>
+          <button id="btn-connect-cast" class="btn btn-primary" type="button">Connect &amp; Cast to TV</button>
+          <button id="btn-load-media" class="btn btn-secondary" type="button">Load Media</button>
+          <button id="btn-play-pause" class="btn btn-ghost" type="button">Play / Pause</button>
+          <button id="btn-stop-cast" class="btn btn-danger" type="button">Stop &amp; Disconnect</button>
+          <span class="action-spacer"></span>
+          <button id="btn-push-dashboard" class="btn btn-secondary" type="button">Push to Dashboard</button>
+          <button id="btn-download-json" class="btn btn-primary" type="button">Download Benchmark Log (.json)</button>
+          <button id="btn-reset-run" class="btn btn-ghost" type="button">Reset Run</button>
+        </div>
+      </section>
+
+      <!-- Live 6-Metric Benchmark Readout -->
+      <section class="panel" aria-label="Live 6-Metric Benchmark Readout">
+        <div class="panel-header">
+          <div>
+            <h2>Live 6-Metric Benchmark Panel</h2>
+            <p class="panel-caption" id="run-meta-caption">
+              Session: -- &bull; Launch: -- &bull; Capabilities: --
+            </p>
+          </div>
+          <span id="stage-badge" class="stage-pill">IDLE</span>
+        </div>
+
+        <div class="metric-grid">
+          <article class="metric-card">
+            <div class="metric-head">
+              <span class="metric-label">Click-to-Connect Time</span>
+              <span class="origin-pill origin-sender">Sender</span>
+            </div>
+            <div class="metric-value" id="val-click-connect">--</div>
+            <div class="metric-sub">Route Selected &rarr; Session Started</div>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-head">
+              <span class="metric-label">Receiver Boot Time</span>
+              <span class="origin-pill origin-receiver">Receiver</span>
+            </div>
+            <div class="metric-value" id="val-receiver-boot">--</div>
+            <div class="metric-sub">performance.now() = 0 &rarr; READY</div>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-head">
+              <span class="metric-label">Load-to-Play Latency</span>
+              <span class="origin-pill origin-receiver">Receiver</span>
+            </div>
+            <div class="metric-value" id="val-load-play">--</div>
+            <div class="metric-sub">LOAD Interceptor &rarr; 1st PLAYING</div>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-head">
+              <span class="metric-label">Initial Buffer Time</span>
+              <span class="origin-pill origin-receiver">Receiver</span>
+            </div>
+            <div class="metric-value" id="val-init-buffer">--</div>
+            <div class="metric-sub">1st BUFFERING &rarr; PLAYING</div>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-head">
+              <span class="metric-label">Total Buffer &amp; Rebuffers</span>
+              <span class="origin-pill origin-receiver">Receiver</span>
+            </div>
+            <div class="metric-value" id="val-total-buffer">0 ms</div>
+            <div class="metric-sub" id="val-rebuffer-sub">Rebuffers: 0 &bull; Buffer events: 0</div>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-head">
+              <span class="metric-label">End-to-End Click-to-Play</span>
+              <span class="origin-pill origin-sender">Sender</span>
+            </div>
+            <div class="metric-value" id="val-click-play">--</div>
+            <div class="metric-sub">Route Selected &rarr; PLAYER_STATE_PLAYING</div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Live Event Timeline -->
+      <section class="panel" aria-label="Sender and Receiver Event Log">
+        <div class="panel-header">
+          <div>
+            <h2>Captured Benchmark Events</h2>
+            <p class="panel-caption" id="event-count-caption">0 events captured in current run</p>
+          </div>
+        </div>
+        <div class="log-wrap">
+          <table class="log-table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Origin</th>
+                <th>Event</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody id="sender-log-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
