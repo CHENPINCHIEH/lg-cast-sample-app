@@ -356,29 +356,7 @@
       'Rebuffers: ' + tracker.rebufferCount + ' \u2022 Buffer events: ' + tracker.bufferingCount;
     ui.valClickPlay.textContent = formatMs(tracker.clickToPlayMs);
     ui.stageBadge.textContent = tracker.stage;
-
-    var hdrStr =
-      tracker.capabilities.isHdrSupported === true
-        ? 'HDR: Yes'
-        : tracker.capabilities.isHdrSupported === false
-          ? 'HDR: No'
-          : 'HDR: ?';
-    var dvStr =
-      tracker.capabilities.isDvSupported === true
-        ? 'DV: Yes'
-        : tracker.capabilities.isDvSupported === false
-          ? 'DV: No'
-          : 'DV: ?';
-    ui.runMetaCaption.textContent =
-      'Session: ' +
-      tracker.sessionId +
-      ' \u2022 Launch: ' +
-      tracker.launchMode.toUpperCase() +
-      ' \u2022 ' +
-      hdrStr +
-      ', ' +
-      dvStr;
-
+    ui.runMetaCaption.textContent = 'Session: ' + tracker.sessionId;
     ui.eventCountCaption.textContent = tracker.entries.length + ' events captured in current run';
     renderLogTable();
   }
@@ -796,7 +774,6 @@
       selectContentType: document.getElementById('select-content-type'),
       inputCollectorUrl: document.getElementById('input-collector-url'),
       chkAutoLoad: document.getElementById('chk-auto-load'),
-      btnApplyAppId: document.getElementById('btn-apply-app-id'),
       btnConnectCast: document.getElementById('btn-connect-cast'),
       btnLoadMedia: document.getElementById('btn-load-media'),
       btnPlayPause: document.getElementById('btn-play-pause'),
@@ -857,9 +834,19 @@
       }
     }
 
-    ui.btnApplyAppId.addEventListener('click', function () {
-      applyCastOptions(true);
-    });
+    if (ui.inputAppId) {
+      ui.inputAppId.addEventListener('change', function () {
+        if (ui.inputAppId.value.trim()) {
+          applyCastOptions(true);
+        }
+      });
+      ui.inputAppId.addEventListener('input', function () {
+        var candidate = ui.inputAppId.value.trim().toUpperCase();
+        if (/^[A-F0-9]{8}$/.test(candidate) && castApiAvailable) {
+          applyCastOptions(false);
+        }
+      });
+    }
 
     ui.inputCollectorUrl.addEventListener('change', function () {
       try {
