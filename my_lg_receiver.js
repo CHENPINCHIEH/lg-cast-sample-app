@@ -211,12 +211,15 @@
     this.receiverBootMs = null;
     this.loadStartTimeMs = null;
     this.firstPlayingRecorded = false;
+    this.firstPlayingMonoMs = null;
+    this.hasPlaybackAdvanced = false;
     this.startupLatencyMs = null;
     this.initialBufferMs = null;
     this.bufferingCount = 0;
     this.rebufferCount = 0;
     this.totalBufferingDurationMs = 0;
     this.activeBufferingStartMs = null;
+    this.activeBufferingIsInitial = false;
     this.errorCount = 0;
   }
 
@@ -226,6 +229,12 @@
     return this.receiverBootMs;
   };
 
+  MyReceiverTelemetry.prototype.markMediaProgress = function (currentTimeSec) {
+    if (typeof currentTimeSec === 'number' && Number.isFinite(currentTimeSec) && currentTimeSec >= 1.0) {
+      this.hasPlaybackAdvanced = true;
+    }
+  };
+
   MyReceiverTelemetry.prototype.recordLoadStart = function (mediaInfo, monotonicNowMs) {
     var ts = typeof monotonicNowMs === 'number' ? monotonicNowMs : getMyMonotonicMs();
     this.contentId = mediaInfo && typeof mediaInfo.contentId === 'string' ? mediaInfo.contentId : undefined;
@@ -233,38 +242,61 @@
     this.entity = mediaInfo && typeof mediaInfo.entity === 'string' ? mediaInfo.entity : undefined;
     this.loadStartTimeMs = ts;
     this.firstPlayingRecorded = false;
+    this.firstPlayingMonoMs = null;
+    this.hasPlaybackAdvanced = false;
     this.startupLatencyMs = null;
     this.initialBufferMs = null;
     this.bufferingCount = 0;
     this.rebufferCount = 0;
     this.totalBufferingDurationMs = 0;
     this.activeBufferingStartMs = null;
+    this.activeBufferingIsInitial = false;
   };
 
-  MyReceiverTelemetry.prototype.recordBuffering = function (isBuffering, monotonicNowMs) {
+  MyReceiverTelemetry.prototype.recordBuffering = function (
+    isBuffering,
+    monotonicNowMs,
+    currentTimeSec
+  ) {
     var ts = typeof monotonicNowMs === 'number' ? monotonicNowMs : getMyMonotonicMs();
+    this.markMediaProgress(currentTimeSec);
     if (isBuffering) {
       if (this.activeBufferingStartMs === null) {
+        var isNearStart =
+          typeof currentTimeSec !== 'number' ||
+          !Number.isFinite(currentTimeSec) ||
+          currentTimeSec < 1.0;
+        var withinStartupWindow =
+          this.firstPlayingMonoMs !== null && ts - this.firstPlayingMonoMs <= 2000;
+        var isStartupBuffer =
+          this.firstPlayingRecorded &&
+          this.initialBufferMs === null &&
+          !this.hasPlaybackAdvanced &&
+          isNearStart &&
+          withinStartupWindow;
+        var isInitialEpisode = !this.firstPlayingRecorded || isStartupBuffer;
         this.bufferingCount += 1;
-        if (this.firstPlayingRecorded) {
+        if (!isInitialEpisode) {
           this.rebufferCount += 1;
         }
         this.activeBufferingStartMs = ts;
+        this.activeBufferingIsInitial = isInitialEpisode;
       }
       return {
         started: true,
-        isRebuffer: this.firstPlayingRecorded,
+        isRebuffer: !this.activeBufferingIsInitial,
         bufferingDurationMs: undefined,
         initialBufferMs: this.initialBufferMs !== null ? this.initialBufferMs : undefined,
       };
     }
+    var wasInitial = this.activeBufferingIsInitial;
     var closedMs = this.closeActiveBuffering(ts);
-    if (!this.firstPlayingRecorded && closedMs !== undefined && this.initialBufferMs === null) {
+    if (wasInitial && closedMs !== undefined && this.initialBufferMs === null) {
       this.initialBufferMs = closedMs;
     }
     return {
       started: false,
-      isRebuffer: this.firstPlayingRecorded,
+      isRebuffer: !wasInitial,
       bufferingDurationMs: closedMs,
       initialBufferMs: this.initialBufferMs !== null ? this.initialBufferMs : undefined,
     };
@@ -278,20 +310,25 @@
     var durationMs = Math.round(Math.max(0, ts - this.activeBufferingStartMs));
     this.totalBufferingDurationMs += durationMs;
     this.activeBufferingStartMs = null;
+    this.activeBufferingIsInitial = false;
     return durationMs;
   };
 
   MyReceiverTelemetry.prototype.recordPlaying = function (monotonicNowMs) {
     var ts = typeof monotonicNowMs === 'number' ? monotonicNowMs : getMyMonotonicMs();
+    var wasInitial = this.activeBufferingIsInitial;
     var closedBufferingMs = this.closeActiveBuffering(ts);
-    if (!this.firstPlayingRecorded && closedBufferingMs !== undefined && this.initialBufferMs === null) {
+    if (wasInitial && closedBufferingMs !== undefined && this.initialBufferMs === null) {
       this.initialBufferMs = closedBufferingMs;
     }
     var measuredStartupLatencyMs;
-    if (this.loadStartTimeMs !== null && !this.firstPlayingRecorded) {
-      measuredStartupLatencyMs = Math.round(Math.max(0, ts - this.loadStartTimeMs));
-      this.startupLatencyMs = measuredStartupLatencyMs;
+    if (!this.firstPlayingRecorded) {
+      if (this.loadStartTimeMs !== null) {
+        measuredStartupLatencyMs = Math.round(Math.max(0, ts - this.loadStartTimeMs));
+        this.startupLatencyMs = measuredStartupLatencyMs;
+      }
       this.firstPlayingRecorded = true;
+      this.firstPlayingMonoMs = ts;
     }
     return {
       startupLatencyMs: measuredStartupLatencyMs,
@@ -489,22 +526,41 @@
       },
     });
 
-    function broadcastMetricsToSender(stage) {
+    function broadcastMetricsToSender(stage, extraFields) {
       if (typeof context.sendCustomMessage !== 'function') {
         return;
       }
       try {
-        context.sendCustomMessage(MY_LG_CUSTOM_NAMESPACE, undefined, {
+        var payload = {
           type: 'METRICS_UPDATE',
           stage: stage,
           sessionId: telemetry.sessionId,
+          userAgent: telemetry.userAgent,
+          capabilities: {
+            isHdrSupported: telemetry.capabilities.isHdrSupported,
+            isDvSupported: telemetry.capabilities.isDvSupported,
+          },
+          contentId: telemetry.contentId,
           receiverBootMs: telemetry.receiverBootMs,
           loadToPlayMs: telemetry.startupLatencyMs,
           initialBufferMs: telemetry.initialBufferMs,
           totalBufferMs: telemetry.totalBufferingDurationMs,
           rebufferCount: telemetry.rebufferCount,
           bufferingCount: telemetry.bufferingCount,
-        });
+          errorCount: telemetry.errorCount,
+        };
+        if (extraFields && typeof extraFields === 'object') {
+          if (extraFields.detailedErrorCode !== undefined) {
+            payload.detailedErrorCode = extraFields.detailedErrorCode;
+          }
+          if (extraFields.errorReason !== undefined) {
+            payload.errorReason = extraFields.errorReason;
+          }
+          if (extraFields.message !== undefined) {
+            payload.message = extraFields.message;
+          }
+        }
+        context.sendCustomMessage(MY_LG_CUSTOM_NAMESPACE, undefined, payload);
       } catch (_err) {
         // Safe no-op when no sender is connected or system is not ready yet.
       }
@@ -524,9 +580,11 @@
         entry.eventType === 'LOAD' ||
         entry.eventType === 'BUFFERING' ||
         entry.eventType === 'PLAYING' ||
-        entry.eventType === 'MEDIA_FINISHED'
+        entry.eventType === 'MEDIA_FINISHED' ||
+        entry.eventType === 'ERROR' ||
+        entry.eventType === 'LOAD_ERROR'
       ) {
-        broadcastMetricsToSender(entry.eventType);
+        broadcastMetricsToSender(entry.eventType, entry);
       }
       return entry;
     }
@@ -683,7 +741,15 @@
 
     playerManager.addEventListener(EventType.BUFFERING, function (event) {
       var isBuffering = Boolean(event && event.isBuffering);
-      var result = telemetry.recordBuffering(isBuffering, getMyMonotonicMs());
+      var currentTimeSec;
+      try {
+        if (typeof playerManager.getCurrentTimeSec === 'function') {
+          currentTimeSec = playerManager.getCurrentTimeSec();
+        }
+      } catch (_err) {
+        currentTimeSec = undefined;
+      }
+      var result = telemetry.recordBuffering(isBuffering, getMyMonotonicMs(), currentTimeSec);
       emitTelemetry({
         level: isBuffering ? 'WARN' : 'INFO',
         eventType: 'BUFFERING',
@@ -699,6 +765,10 @@
         rebufferCount: telemetry.rebufferCount,
         totalBufferingDurationMs: telemetry.totalBufferingDurationMs,
         contentId: telemetry.contentId,
+        data:
+          typeof currentTimeSec === 'number' && Number.isFinite(currentTimeSec)
+            ? { currentTime: currentTimeSec }
+            : undefined,
       });
     });
 
@@ -742,6 +812,9 @@
 
     playerManager.addEventListener(EventType.MEDIA_STATUS, function (event) {
       var mediaStatus = event && event.mediaStatus ? event.mediaStatus : null;
+      if (mediaStatus && typeof mediaStatus.currentTime === 'number') {
+        telemetry.markMediaProgress(mediaStatus.currentTime);
+      }
       emitTelemetry({
         level: 'DEBUG',
         eventType: 'MEDIA_STATUS',
@@ -874,6 +947,8 @@
             level: 'INFO',
             eventType: 'CUSTOM_COMMAND',
             message: 'Current MyReceiverTelemetry snapshot',
+            receiverBootMs:
+              telemetry.receiverBootMs !== null ? telemetry.receiverBootMs : undefined,
             data: {
               command: command,
               telemetry: telemetry.getSnapshot(),
@@ -881,6 +956,7 @@
           },
           true
         );
+        broadcastMetricsToSender('TELEMETRY_SYNC');
       } else {
         emitTelemetry({
           level: 'WARN',
