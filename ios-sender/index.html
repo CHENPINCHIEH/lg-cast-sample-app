@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LG TV Custom iOS Cast Sender — Download &amp; Xcode Guide</title>
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f4f9;
+      --border: #dce3ee;
+      --text: #1f2937;
+      --muted: #5f6368;
+      --blue: #1967d2;
+      --blue-dark: #1557b0;
+      --blue-soft: #e8f0fe;
+      --green: #137333;
+      --green-soft: #e6f4ea;
+      --amber-soft: #fef7e0;
+      --radius: 14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 28px 18px 48px;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .shell {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge-cast {
+      background: var(--blue);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 4px 9px;
+      border-radius: 6px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+    }
+
+    .pill-blue {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .pill-green {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .card-desc {
+      margin: 0 0 16px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .download-hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 20px;
+      background: var(--blue-soft);
+      border: 1px solid #c5dafc;
+      border-radius: 12px;
+    }
+
+    .download-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .download-title {
+      font-weight: 700;
+      font-size: 15.5px;
+      color: #0d3c7a;
+    }
+
+    .download-sub {
+      font-size: 12.5px;
+      color: #35527d;
+    }
+
+    .sha-line {
+      margin-top: 4px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #46628c;
+      word-break: break-all;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--blue-dark);
+    }
+
+    .note-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--amber-soft);
+      border: 1px solid #f6d58e;
+      color: #5c3a00;
+      font-size: 13px;
+    }
+
+    .companion-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .companion-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .companion-item:hover {
+      border-color: var(--blue);
+      background: #edf3fe;
+    }
+
+    .companion-label {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--blue);
+    }
+
+    .companion-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+    }
+
+    .metric-chip {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .metric-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .origin-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .origin-sender {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .origin-receiver {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .metric-desc {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    ol.steps {
+      margin: 0;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13.5px;
+    }
+
+    ol.steps li strong {
+      color: #111827;
+    }
+
+    code {
+      font-family: var(--mono);
+      font-size: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+
+    .file-list {
+      margin: 0;
+      padding: 12px 16px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.65;
+      overflow-x: auto;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-row">
+          <span class="badge-cast">CAST iOS</span>
+          <h1>LG TV Custom iOS Cast Sender</h1>
+        </div>
+        <p class="subtitle">Native SwiftUI Xcode project with 1:1 telemetry parity with the Chrome Web Sender</p>
+      </div>
+      <div class="pills">
+        <span class="pill pill-blue">iOS 16.0+ &bull; SwiftUI</span>
+        <span class="pill pill-green">GoogleCastDynamic (SPM)</span>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>Download Xcode Project Bundle</h2>
+      <p class="card-desc">
+        Because Google Cast on iOS requires a native app (iOS Safari/Chrome do not support the Cast Web Sender SDK), download this pre-configured Xcode project to build and install on a physical iPhone or iPad.
+      </p>
+
+      <div class="download-hero">
+        <div class="download-meta">
+          <div class="download-title">lg-cast-ios-sender.zip</div>
+          <div class="download-sub">15 files &bull; 28.2 KB &bull; Pre-wired for App ID <code>C40D47B3</code> &amp; Google Cast iOS SDK v4.8.6+</div>
+          <div class="sha-line">SHA-256: 5b0822a2a76287a491b8ee03ab9dc85fd6b0dff086b0fe56cd95863b271f338b</div>
+        </div>
+        <div class="btn-row">
+          <a
+            class="btn btn-primary"
+            href="./lg-cast-ios-sender.zip"
+            download="lg-cast-ios-sender.zip"
+          >
+            Download lg-cast-ios-sender.zip
+          </a>
+        </div>
+      </div>
+
+      <div class="note-box">
+        <strong>Physical device recommended:</strong> Run on a real iPhone/iPad connected to the <strong>same Wi-Fi network</strong> as your LG TV (or other Cast TV) so iOS mDNS local network discovery can find the receiver.
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Companion Pages &amp; Source</h2>
+      <p class="card-desc">
+        All components share the same custom namespace (<code>urn:x-cast:com.example.my_lg_logger</code>) and JSON benchmark export schema.
+      </p>
+      <div class="companion-grid">
+        <a class="companion-item" href="../sender/?appId=C40D47B3">
+          <span class="companion-label">Chrome Web Sender &rarr;</span>
+          <span class="companion-sub">Desktop Chrome sender on GitHub Pages (App ID C40D47B3)</span>
+        </a>
+        <a class="companion-item" href="../">
+          <span class="companion-label">Custom Web Receiver &rarr;</span>
+          <span class="companion-sub">CAF v3 receiver page hosted over public HTTPS</span>
+        </a>
+        <a class="companion-item" href="https://github.com/chenpinchieh/lg-cast-sample-app" target="_blank" rel="noopener">
+          <span class="companion-label">GitHub Repository &rarr;</span>
+          <span class="companion-sub">Browse source files for Receiver, Web Sender, and iOS Sender</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>6 Monotonic Playback Metrics (1:1 Parity with Web Sender)</h2>
+      <p class="card-desc">
+        Every metric is measured locally on one device's monotonic clock (<code>CACurrentMediaTime()</code> on iOS; <code>performance.now()</code> on TV) — never subtracting wall clocks across devices.
+      </p>
+      <div class="metrics-grid">
+        <div class="metric-chip">
+          <div class="metric-head"><span>1. Click-to-Connect Time</span><span class="origin-tag origin-sender">iOS Sender</span></div>
+          <div class="metric-desc">Route selected (<code>willStart</code>) &rarr; <code>didStart</code> / <code>didResumeCastSession</code></div>
+        </div>
+        <div class="metric-chip">
+          <div class="metric-head"><span>2. Receiver Boot Time</span><span class="origin-tag origin-receiver">TV Receiver</span></div>
+          <div class="metric-desc">Navigation start (<code>0</code>) &rarr; CAF <code>READY</code></div>
+        </div>
+        <div class="metric-chip">
+          <div class="metric-head"><span>3. Load-to-Play Latency</span><span class="origin-tag origin-receiver">TV Receiver</span></div>
+          <div class="metric-desc"><code>LOAD</code> interceptor &rarr; 1st <code>PLAYING</code></div>
+        </div>
+        <div class="metric-chip">
+          <div class="metric-head"><span>4. Initial Buffer Time</span><span class="origin-tag origin-receiver">TV Receiver</span></div>
+          <div class="metric-desc">1st <code>BUFFERING</code> &rarr; playback ready</div>
+        </div>
+        <div class="metric-chip">
+          <div class="metric-head"><span>5. Total Buffer &amp; Rebuffers</span><span class="origin-tag origin-receiver">TV Receiver</span></div>
+          <div class="metric-desc">Cumulative buffer duration (ms) &amp; stall count</div>
+        </div>
+        <div class="metric-chip">
+          <div class="metric-head"><span>6. End-to-End Click-to-Play</span><span class="origin-tag origin-sender">iOS Sender</span></div>
+          <div class="metric-desc">Route selected &rarr; remote <code>playerState == .playing</code></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Xcode Quick Start (5 Steps)</h2>
+      <ol class="steps">
+        <li>
+          <strong>Unzip &amp; open project:</strong> Unzip <code>lg-cast-ios-sender.zip</code> on macOS and double-click <code>ios-sender/MyLgCastIosSender.xcodeproj</code> in Xcode 15/16+. Wait ~20s for Swift Package Manager to resolve <code>google-cast-ios-sdk</code> (<code>GoogleCastDynamic</code>).
+        </li>
+        <li>
+          <strong>Set Signing &amp; Bundle ID:</strong> Select the <code>MyLgCastIosSender</code> target &rarr; <strong>Signing &amp; Capabilities</strong> &rarr; check <em>Automatically manage signing</em>, pick your Apple ID <strong>Team</strong> (free Personal Team works), and change the <strong>Bundle Identifier</strong> to a unique value (e.g., <code>com.&lt;yourname&gt;.lg-cast-sender</code>).
+        </li>
+        <li>
+          <strong>Connect your iPhone &amp; enable Developer Mode:</strong> Plug in your iPhone via USB, enable <em>Settings &rarr; Privacy &amp; Security &rarr; Developer Mode</em> on iOS, and select your iPhone in Xcode's top device picker.
+        </li>
+        <li>
+          <strong>Run (<code>&#8984;R</code>):</strong> Press Play. If you see <em>Untrusted Developer</em> on iOS, trust your Apple ID in <em>Settings &rarr; General &rarr; VPN &amp; Device Management</em>.
+          <br>
+          <em>Tip:</em> If your iPhone's iOS version is newer than your Mac's Xcode (<code>dyld_shared_cache_extract_dylibs failed</code>), open <em>Product &rarr; Scheme &rarr; Edit Scheme &rarr; Run &rarr; Info</em> and uncheck <strong>Debug executable</strong> before pressing <code>&#8984;R</code>.
+        </li>
+        <li>
+          <strong>Cast &amp; Export Benchmark Log:</strong> Allow the <strong>Local Network</strong> prompt on first launch, tap <strong>Connect &amp; Cast</strong> to pick your TV, watch all 6 cards populate live, then tap <strong>Export .json</strong> (AirDrop/Files) or optionally push to a local LAN collector.
+        </li>
+      </ol>
+      <div class="note-box">
+        <strong>Using a different Receiver App ID?</strong> Update <code>_C40D47B3._googlecast._tcp</code> inside <code>MyLgCastIosSender/Info.plist</code> under <code>NSBonjourServices</code> to <code>_&lt;YOUR_APP_ID&gt;._googlecast._tcp</code>, then enter your App ID in the app and relaunch.
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Archive Contents</h2>
+      <pre class="file-list">ios-sender/
+├── README.md
+├── MyLgCastIosSender.xcodeproj/
+│   ├── project.pbxproj
+│   └── xcshareddata/xcschemes/MyLgCastIosSender.xcscheme
+├── MyLgCastIosSender/
+│   ├── Info.plist
+│   ├── MyLgCastIosSenderApp.swift
+│   ├── Assets.xcassets/
+│   ├── Models/MyIosTelemetryModels.swift
+│   ├── Services/MyIosSenderBenchmarkTracker.swift
+│   ├── Services/MyLgCastSessionController.swift
+│   └── Views/{ContentView,MyGckCastButtonView,MyActivityShareSheet}.swift
+└── MyLgCastIosSenderTests/
+    └── MyIosSenderBenchmarkTrackerTests.swift</pre>
+    </section>
+
+    <footer class="footer">
+      LG TV Cast Sample App &bull; iOS Sender (SwiftUI + Google Cast iOS SDK v4)
+    </footer>
+  </main>
+</body>
+</html>
