@@ -1,0 +1,440 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A10000010000000000000001 /* MyLgCastIosSenderApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000010000000000000001 /* MyLgCastIosSenderApp.swift */; };
+		A10000010000000000000002 /* MyIosTelemetryModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000010000000000000002 /* MyIosTelemetryModels.swift */; };
+		A10000010000000000000003 /* MyIosSenderBenchmarkTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000010000000000000003 /* MyIosSenderBenchmarkTracker.swift */; };
+		A10000010000000000000004 /* MyLgCastSessionController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000010000000000000004 /* MyLgCastSessionController.swift */; };
+		A10000010000000000000005 /* MyGckCastButtonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000010000000000000005 /* MyGckCastButtonView.swift */; };
+		A10000010000000000000006 /* MyActivityShareSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000010000000000000006 /* MyActivityShareSheet.swift */; };
+		A10000010000000000000007 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000010000000000000007 /* ContentView.swift */; };
+		A10000010000000000000008 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000010000000000000008 /* Assets.xcassets */; };
+		A10000010000000000000009 /* GoogleCastDynamic in Frameworks */ = {isa = PBXBuildFile; productRef = A90000010000000000000002 /* GoogleCastDynamic */; };
+		A10000010000000000000010 /* MyIosSenderBenchmarkTrackerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000010000000000000010 /* MyIosSenderBenchmarkTrackerTests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A50000010000000000000003 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A60000010000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A50000010000000000000001;
+			remoteInfo = MyLgCastIosSender;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		A20000010000000000000001 /* MyLgCastIosSenderApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyLgCastIosSenderApp.swift; sourceTree = "<group>"; };
+		A20000010000000000000002 /* MyIosTelemetryModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyIosTelemetryModels.swift; sourceTree = "<group>"; };
+		A20000010000000000000003 /* MyIosSenderBenchmarkTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyIosSenderBenchmarkTracker.swift; sourceTree = "<group>"; };
+		A20000010000000000000004 /* MyLgCastSessionController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyLgCastSessionController.swift; sourceTree = "<group>"; };
+		A20000010000000000000005 /* MyGckCastButtonView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyGckCastButtonView.swift; sourceTree = "<group>"; };
+		A20000010000000000000006 /* MyActivityShareSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyActivityShareSheet.swift; sourceTree = "<group>"; };
+		A20000010000000000000007 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		A20000010000000000000008 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A20000010000000000000009 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A20000010000000000000010 /* MyIosSenderBenchmarkTrackerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyIosSenderBenchmarkTrackerTests.swift; sourceTree = "<group>"; };
+		A20000010000000000000011 /* MyLgCastIosSender.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MyLgCastIosSender.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A20000010000000000000012 /* MyLgCastIosSenderTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MyLgCastIosSenderTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A40000010000000000000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000010000000000000009 /* GoogleCastDynamic in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A40000010000000000000005 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A30000010000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				A30000010000000000000002 /* MyLgCastIosSender */,
+				A30000010000000000000006 /* MyLgCastIosSenderTests */,
+				A30000010000000000000007 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A30000010000000000000002 /* MyLgCastIosSender */ = {
+			isa = PBXGroup;
+			children = (
+				A20000010000000000000001 /* MyLgCastIosSenderApp.swift */,
+				A20000010000000000000009 /* Info.plist */,
+				A20000010000000000000008 /* Assets.xcassets */,
+				A30000010000000000000003 /* Models */,
+				A30000010000000000000004 /* Services */,
+				A30000010000000000000005 /* Views */,
+			);
+			path = MyLgCastIosSender;
+			sourceTree = "<group>";
+		};
+		A30000010000000000000003 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				A20000010000000000000002 /* MyIosTelemetryModels.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		A30000010000000000000004 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				A20000010000000000000003 /* MyIosSenderBenchmarkTracker.swift */,
+				A20000010000000000000004 /* MyLgCastSessionController.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		A30000010000000000000005 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				A20000010000000000000005 /* MyGckCastButtonView.swift */,
+				A20000010000000000000006 /* MyActivityShareSheet.swift */,
+				A20000010000000000000007 /* ContentView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		A30000010000000000000006 /* MyLgCastIosSenderTests */ = {
+			isa = PBXGroup;
+			children = (
+				A20000010000000000000010 /* MyIosSenderBenchmarkTrackerTests.swift */,
+			);
+			path = MyLgCastIosSenderTests;
+			sourceTree = "<group>";
+		};
+		A30000010000000000000007 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A20000010000000000000011 /* MyLgCastIosSender.app */,
+				A20000010000000000000012 /* MyLgCastIosSenderTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A50000010000000000000001 /* MyLgCastIosSender */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A80000010000000000000002 /* Build configuration list for PBXNativeTarget "MyLgCastIosSender" */;
+			buildPhases = (
+				A40000010000000000000001 /* Sources */,
+				A40000010000000000000002 /* Frameworks */,
+				A40000010000000000000003 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MyLgCastIosSender;
+			packageProductDependencies = (
+				A90000010000000000000002 /* GoogleCastDynamic */,
+			);
+			productName = MyLgCastIosSender;
+			productReference = A20000010000000000000011 /* MyLgCastIosSender.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A50000010000000000000002 /* MyLgCastIosSenderTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A80000010000000000000003 /* Build configuration list for PBXNativeTarget "MyLgCastIosSenderTests" */;
+			buildPhases = (
+				A40000010000000000000004 /* Sources */,
+				A40000010000000000000005 /* Frameworks */,
+				A40000010000000000000006 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A50000010000000000000004 /* PBXTargetDependency */,
+			);
+			name = MyLgCastIosSenderTests;
+			productName = MyLgCastIosSenderTests;
+			productReference = A20000010000000000000012 /* MyLgCastIosSenderTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A60000010000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					A50000010000000000000001 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					A50000010000000000000002 = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = A50000010000000000000001;
+					};
+				};
+			};
+			buildConfigurationList = A80000010000000000000001 /* Build configuration list for PBXProject "MyLgCastIosSender" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = A30000010000000000000001;
+			packageReferences = (
+				A90000010000000000000001 /* XCRemoteSwiftPackageReference "google-cast-ios-sdk" */,
+			);
+			productRefGroup = A30000010000000000000007 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A50000010000000000000001 /* MyLgCastIosSender */,
+				A50000010000000000000002 /* MyLgCastIosSenderTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A40000010000000000000003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000010000000000000008 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A40000010000000000000006 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A40000010000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000010000000000000001 /* MyLgCastIosSenderApp.swift in Sources */,
+				A10000010000000000000002 /* MyIosTelemetryModels.swift in Sources */,
+				A10000010000000000000003 /* MyIosSenderBenchmarkTracker.swift in Sources */,
+				A10000010000000000000004 /* MyLgCastSessionController.swift in Sources */,
+				A10000010000000000000005 /* MyGckCastButtonView.swift in Sources */,
+				A10000010000000000000006 /* MyActivityShareSheet.swift in Sources */,
+				A10000010000000000000007 /* ContentView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A40000010000000000000004 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000010000000000000010 /* MyIosSenderBenchmarkTrackerTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A50000010000000000000004 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A50000010000000000000001 /* MyLgCastIosSender */;
+			targetProxy = A50000010000000000000003 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		A70000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		A70000010000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		A70000010000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = MyLgCastIosSender/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.example.my-lg-cast-ios-sender";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A70000010000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = MyLgCastIosSender/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.example.my-lg-cast-ios-sender";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		A70000010000000000000005 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.example.my-lg-cast-ios-senderTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MyLgCastIosSender.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/MyLgCastIosSender";
+			};
+			name = Debug;
+		};
+		A70000010000000000000006 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.example.my-lg-cast-ios-senderTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MyLgCastIosSender.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/MyLgCastIosSender";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A80000010000000000000001 /* Build configuration list for PBXProject "MyLgCastIosSender" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A70000010000000000000001 /* Debug */,
+				A70000010000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A80000010000000000000002 /* Build configuration list for PBXNativeTarget "MyLgCastIosSender" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A70000010000000000000003 /* Debug */,
+				A70000010000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A80000010000000000000003 /* Build configuration list for PBXNativeTarget "MyLgCastIosSenderTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A70000010000000000000005 /* Debug */,
+				A70000010000000000000006 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		A90000010000000000000001 /* XCRemoteSwiftPackageReference "google-cast-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/googlecast/google-cast-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 4.8.6;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A90000010000000000000002 /* GoogleCastDynamic */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A90000010000000000000001 /* XCRemoteSwiftPackageReference "google-cast-ios-sdk" */;
+			productName = GoogleCastDynamic;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = A60000010000000000000001 /* Project object */;
+}
